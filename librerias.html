@@ -5,9 +5,9 @@
 <link rel="canonical" href="https://litex.es/librerias.html">
 <link rel="icon" href="favicon.ico"><link rel="stylesheet" href="assets/css/fonts.css"><link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<style>.stores-map{height:clamp(280px,48vw,460px);border:1px solid #d4c8b7;border-radius:4px;z-index:0}.stores-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.stores-list li{padding:1.5rem;border:1px solid #d4c8b7}.stores-list h3{margin:0 0 .5rem}.stores-list p{margin:.4rem 0}.stores-map[hidden]{display:none}</style>
+<style>.stores-map{height:clamp(280px,48vw,460px);border:1px solid #d4c8b7;border-radius:4px;z-index:0}.stores-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.stores-list li{padding:1.5rem;border:1px solid #d4c8b7}.stores-list h3{margin:0 0 .5rem}.stores-list p{margin:.4rem 0}.stores-map[hidden]{display:none}.store-filters{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem;margin:1rem 0}.store-filters[hidden]{display:none}.store-filters label{display:flex;flex-direction:column;gap:.25rem;flex:1 1 220px}.store-filters input,.store-filters select,.store-filters button{font:inherit;color:inherit;background:transparent;border:1px solid #a99b89;border-radius:3px;padding:.55rem .75rem;max-width:100%}.store-filters button{cursor:pointer}.store-filters input:focus,.store-filters select:focus,.store-filters button:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="assets/js/librerias.js?v=2"></script></head><body>
+<script defer src="assets/js/librerias.js?v=3"></script></head><body>
 <a class="skip-link" href="#main">Saltar al contenido</a>
 <header class="site-header">
   <div class="wrap site-header__inner">
@@ -25,6 +25,12 @@
 <main id="main"><section class="section"><div class="wrap">
 <p class="eyebrow">Puntos de venta</p><h1 class="display-xl">Dónde encontrar el libro</h1><p class="lede">Librerías donde puedes adquirir <em>El pueblo que vuelve en agosto</em>.</p><p><a class="link" href="el-pueblo-que-vuelve-en-agosto.html">Volver a la ficha del libro</a></p>
 <hr class="flourish"><h2>Librerías físicas</h2>
+<div class="store-filters" id="filtros-librerias" hidden>
+<label for="buscar-libreria">Buscar por nombre o localidad<input type="search" id="buscar-libreria" placeholder="Nombre, municipio o código postal"></label>
+<label for="provincia-libreria">Provincia<select id="provincia-libreria"><option value="">Todas las provincias</option></select></label>
+<button type="button" id="limpiar-filtros">Limpiar filtros</button>
+</div>
+<p id="resultados-librerias" class="meta" role="status" aria-live="polite"></p>
 <div id="mapa-librerias" class="stores-map" aria-label="Mapa interactivo de librerías" hidden></div>
 <p id="mapa-aviso" class="meta" role="status"></p>
 <ul id="lista-librerias" class="stores-list"><li><h3>Villa Serendipia</h3><p>Calle Mercado Viejo, 4<br>47300 Peñafiel (Valladolid)</p><p><a class="link" href="tel:+34983880305">Teléfono: 983 880 305</a></p><p><a class="link" href="tel:+34615112692">Móvil: 615 112 692</a></p><p><a class="link" href="mailto:info@floristerialucy.es">info@floristerialucy.es</a></p><p><a class="link" href="https://www.instagram.com/supertiendalucy/" target="_blank" rel="noopener">Instagram</a></p><p><a class="link" href="https://www.floristerialucy.es/" target="_blank" rel="noopener">Web del establecimiento</a></p><p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Supertienda+Lucy+Pe%C3%B1afiel&amp;query_place_id=ChIJWXHDY1frRg0RAkJJZILnH38" target="_blank" rel="noopener">Cómo llegar</a></p></li></ul>
