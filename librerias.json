@@ -1,0 +1,12 @@
+[
+  {
+    "nombre": "Villa Serendipia",
+    "direccion": "Calle Mercado Viejo, 4",
+    "localidad": "Peñafiel",
+    "provincia": "Valladolid",
+    "codigoPostal": "47300",
+    "lat": 41.59681,
+    "lon": -4.1228,
+    "maps": "https://www.google.com/maps/search/?api=1&query=Supertienda+Lucy+Pe%C3%B1afiel"
+  }
+]
