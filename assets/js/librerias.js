@@ -25,7 +25,26 @@
     if (!response.ok) throw new Error('No se pudo cargar el listado');
     const stores = await response.json();
     if (!Array.isArray(stores) || !stores.length) return;
-    const items = stores.map(store => {
+    const filters = document.getElementById('filtros-librerias');
+    const search = document.getElementById('buscar-libreria');
+    const province = document.getElementById('provincia-libreria');
+    const count = document.getElementById('resultados-librerias');
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    for (const name of [...new Set(stores.map(s => s.provincia).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))) {
+      province.add(new Option(name, name));
+    }
+    let map, layer;
+    if (window.L) {
+      mapEl.hidden = false;
+      map = L.map(mapEl, {scrollWheelZoom:false}).setView([40.4,-3.7], 6);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+      layer = L.featureGroup().addTo(map);
+    } else notice.textContent = 'El mapa no está disponible. Puedes usar los enlaces de ubicación.';
+    function render() {
+      const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+      const shown = stores.filter(s => (!province.value || s.provincia === province.value) && terms.every(t => normalize([s.nombre,s.localidad,s.provincia,s.direccion,s.codigoPostal].join(' ')).includes(t)));
+      count.textContent = shown.length === 1 ? '1 librería encontrada' : shown.length + ' librerías encontradas';
+      const items = shown.map(store => {
       const li = document.createElement('li');
       const h = document.createElement('h3'); h.textContent = store.nombre;
       const p = document.createElement('p'); p.append(store.direccion, document.createElement('br'), store.codigoPostal + ' ' + store.localidad + ' (' + store.provincia + ')');
@@ -34,21 +53,32 @@
       links.append(link); li.append(h,p,contactLinks(store),links); return li;
     });
     list.replaceChildren(...items);
-    if (!window.L) {notice.textContent = 'El mapa no está disponible. Puedes usar los enlaces de ubicación.'; return;}
-    const located = stores.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
-    if (!located.length) return;
-    mapEl.hidden = false;
-    const map = L.map(mapEl, {scrollWheelZoom:false});
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    if (!shown.length) {
+      const empty = document.createElement('li');
+      empty.textContent = 'No hay librerías que coincidan con estos filtros.';
+      list.append(empty);
+    }
+    if (!map) return;
+    layer.clearLayers();
+    const located = shown.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
     const markers = located.map(s => {
       const popup = document.createElement('div');
       const name = document.createElement('strong'); name.textContent = s.nombre;
       popup.append(name, document.createElement('br'), s.direccion, document.createElement('br'), s.localidad);
       popup.append(contactLinks(s));
-      return L.marker([s.lat,s.lon]).addTo(map).bindPopup(popup);
+      return L.marker([s.lat,s.lon]).addTo(layer).bindPopup(popup);
     });
     if (markers.length === 1) map.setView(markers[0].getLatLng(), 15);
-    else map.fitBounds(L.featureGroup(markers).getBounds(), {padding:[30,30],maxZoom:15});
+    else if (markers.length) map.fitBounds(layer.getBounds(), {padding:[30,30],maxZoom:15});
+    else map.setView([40.4,-3.7], 6);
+    }
+    search.addEventListener('input', render);
+    province.addEventListener('change', render);
+    document.getElementById('limpiar-filtros').addEventListener('click', () => {
+      search.value = ''; province.value = ''; render();
+    });
+    render();
+    filters.hidden = false;
   } catch (error) {
     notice.textContent = 'No se ha podido cargar el mapa o actualizar el listado. Consulta los puntos de venta que aparecen a continuación.';
     mapEl.hidden = true;
